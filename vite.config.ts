@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 // Source unique des secrets : le fichier designe par NERON_SECRETS_PATH,
 // fourni par l'unite systemd. Aucune cle ne doit vivre dans .env.
-const SECRETS_PATH = process.env.NERON_SECRETS_PATH ?? '/etc/neronOS/secrets.env';
+const SECRETS_PATH = process.env.NERON_SECRETS_PATH ?? '/srv/Neron/neronOS/secrets.env';
 
 function readSecret(name: string): string {
   try {
