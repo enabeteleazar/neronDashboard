@@ -1,5 +1,5 @@
 import { Activity, Bell, Bot, Cpu, Database, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Sun, Target, Terminal, Users } from 'lucide-react';
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CommandBar } from './components/CommandBar';
 import { FloatingWindow } from './components/FloatingWindow';
 // Charge three.js/@pixiv/three-vrm/r3f a l'execution seulement : ces
@@ -230,6 +230,20 @@ function buildInitialWindows(): Record<WindowId, WindowRuntimeState> {
 export function NeronConsole() {
   const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [thumbStyle, setThumbStyle] = useState<{ transform: string; width: number; opacity: number }>({ transform: 'translateX(0)', width: 0, opacity: 0 });
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => {
+      const active = nav.querySelector<HTMLElement>('.nav-item.active');
+      if (!active) { setThumbStyle((s) => ({ ...s, opacity: 0 })); return; }
+      setThumbStyle({ transform: `translateX(${active.offsetLeft}px)`, width: active.offsetWidth, opacity: 1 });
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [openWindows, settingsOpen]);
   const [windows, setWindows] = useState<Record<WindowId, WindowRuntimeState>>(buildInitialWindows);
   const [topZ, setTopZ] = useState(20);
   const [orbState, setOrbState] = useState<OrbState>('idle');
@@ -432,7 +446,8 @@ export function NeronConsole() {
 
   return (
     <main className="console-shell">
-      <aside className="sidebar">
+      <aside className="sidebar" ref={navRef}>
+        <span className="nav-thumb" style={thumbStyle} aria-hidden="true" />
         <div className="brand">
           <div className="brand-orb" />
           <div>
