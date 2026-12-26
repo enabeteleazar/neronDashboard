@@ -654,3 +654,29 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   .sidebar { padding: 0 !important; display: block !important; }
   .sidebar nav { margin: 0 !important; height: 76px; }
 }
+
+/* Panneau Doctor : résumé + sondes lisibles (remplace le JSON brut). */
+.doctor-panel { display: flex; flex-direction: column; gap: 14px; padding: 4px; }
+.doctor-summary {
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+  border-radius: 16px; border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.04);
+}
+.doctor-summary strong { display: block; font-size: 19px; }
+.doctor-summary small { color: #aab3d4; font-size: 14px; }
+.doctor-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.doctor-ok .doctor-dot, .doctor-row.ok .doctor-dot { background: #4ade80; box-shadow: 0 0 12px rgba(74,222,128,.8); }
+.doctor-ko .doctor-dot, .doctor-row.ko .doctor-dot { background: #ff8080; box-shadow: 0 0 12px rgba(255,128,128,.8); }
+.doctor-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.doctor-row {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center;
+  gap: 12px; padding: 14px 16px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
+  font-size: 16px;
+}
+.doctor-name { font-weight: 600; }
+.doctor-meta { color: #aab3d4; font-size: 14px; }
+.doctor-row b { font-size: 14px; }
+.doctor-row.ok b { color: #4ade80; }
+.doctor-row.ko b { color: #ff8080; }
+.doctor-error { grid-column: 2 / -1; color: #ff8080; font-size: 14px; }

@@ -2,7 +2,7 @@
 # SUBMODULE
 # =========================
 llm/
-doctor/
+/doctor/
 llama/
 client*/
 
