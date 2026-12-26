@@ -1,4 +1,4 @@
-import { Activity, Bell, Bot, Cpu, Database, Home, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
+import { Activity, Bell, Bot, Cpu, Database, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandBar } from './components/CommandBar';
 import { FloatingWindow } from './components/FloatingWindow';
@@ -131,12 +131,11 @@ const titles: Record<WindowId, string> = {
   youtube: 'YouTube',
 };
 
-type NavItem = { id: string; label: string; icon: typeof Home; target: WindowId | null };
+type NavItem = { id: string; label: string; icon: typeof Settings; target: WindowId | null };
 
 /* 5 boutons principaux en bas (mobile) ; le reste vit dans le menu
    Paramètres qui se déplie depuis le bouton (demande 26/12/2026). */
 const nav: NavItem[] = [
-  { id: 'home', label: 'Accueil', icon: Home, target: null },
   { id: 'conversation', label: 'Conversation', icon: MessageSquare, target: 'conversation' },
   { id: 'memory', label: 'Mémoire', icon: Database, target: 'memory' },
   { id: 'system', label: 'Système', icon: Cpu, target: 'dashboard' },
@@ -454,7 +453,7 @@ export function NeronConsole() {
               <button
                 key={item.id}
                 aria-expanded={isSettings ? settingsOpen : undefined} aria-label={item.label} title={item.label}
-                className={(active ? 'nav-item active' : 'nav-item') + (item.id === 'home' ? ' nav-home' : '')}
+                className={(active ? 'nav-item active' : 'nav-item')}
                 onClick={() => {
                   if (isSettings) { setSettingsOpen((v) => !v); return; }
                   setSettingsOpen(false);
