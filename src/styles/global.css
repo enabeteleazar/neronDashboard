@@ -827,3 +827,11 @@ p, li, td, th, button, input, textarea, select, summary { font-size: 1.1em; }
 small { font-size: 16.5px !important; }
 strong { font-size: 1.1em; }
 .command-bar input, .command-bar textarea { font-size: 18.7px !important; }
+
+/* Polices encore +20 % (26/12/2026). */
+body { font-size: 22.4px !important; }
+h1 { font-size: 53px !important; }
+h2 { font-size: 31px !important; }
+h3 { font-size: 26px !important; }
+small { font-size: 19.8px !important; }
+.command-bar input, .command-bar textarea { font-size: 22.4px !important; }
