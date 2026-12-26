@@ -195,6 +195,15 @@ export function useNeron(): UseNeronReturn {
         return;
       }
 
+      if (eventName === 'system.alert') {
+        const msg = (data.message as string) ?? '';
+        if (msg) {
+          setMessages((prev) => [...prev, { id: makeId(), role: 'assistant', content: msg, streaming: false, timestamp: new Date() }]);
+          notifyNeron('Néron', msg);
+        }
+        return;
+      }
+
       if (eventName === 'agent.token') {
         const token = (data.token as string) ?? '';
         setIsThinking(false);

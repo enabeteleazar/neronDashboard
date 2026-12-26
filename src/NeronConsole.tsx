@@ -1,4 +1,4 @@
-import { Activity, Bell, Bot, Cpu, Database, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
+import { Activity, Bell, Bot, Cpu, Database, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Sun, Target, Terminal, Users } from 'lucide-react';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandBar } from './components/CommandBar';
 import { FloatingWindow } from './components/FloatingWindow';
@@ -139,7 +139,6 @@ const nav: NavItem[] = [
   { id: 'conversation', label: 'Conversation', icon: MessageSquare, target: 'conversation' },
   { id: 'memory', label: 'Mémoire', icon: Database, target: 'memory' },
   { id: 'system', label: 'Système', icon: Cpu, target: 'dashboard' },
-  { id: 'doctor', label: 'Doctor', icon: Stethoscope, target: 'doctor' },
   { id: 'settings', label: 'Paramètres', icon: Settings, target: null },
 ];
 
