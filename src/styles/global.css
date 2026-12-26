@@ -561,3 +561,4 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   .settings-menu { right: 8px; bottom: calc(100% + 12px); min-width: 240px; }
   .settings-item { min-height: 56px; font-size: 17px; }
 }
+.settings-reload { border-bottom: 1px solid rgba(157, 178, 255, .18); border-radius: 12px 12px 4px 4px; margin-bottom: 4px; }

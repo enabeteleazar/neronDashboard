@@ -1,4 +1,4 @@
-import { Activity, Bell, Bot, Cpu, Database, Home, MessageSquare, Mic, Printer, Server, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
+import { Activity, Bell, Bot, Cpu, Database, Home, MessageSquare, Mic, Printer, Server, RotateCw, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandBar } from './components/CommandBar';
 import { FloatingWindow } from './components/FloatingWindow';
@@ -468,6 +468,13 @@ export function NeronConsole() {
           })}
           {settingsOpen && (
             <div className="settings-menu" role="menu">
+              <button
+                role="menuitem"
+                className="settings-item settings-reload"
+                onClick={() => window.location.reload()}
+              >
+                <RotateCw size={20} /> Recharger la page
+              </button>
               {settingsNav.map((item) => {
                 const Icon = item.icon;
                 const active = item.target !== null && openWindows.includes(item.target);
