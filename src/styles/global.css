@@ -777,3 +777,19 @@ body { font-size: 17px; line-height: 1.4; }
 .sidebar nav > button.nav-item svg { width: 28px !important; height: 28px !important; }
 .command-bar { bottom: calc(88px + env(safe-area-inset-bottom)) !important; min-height: 56px !important; }
 .command-bar input, .command-bar textarea { font-size: 17px !important; }
+
+/* Même échelle que le Dashboard / Musique (26/12/2026). */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif !important;
+  font-size: 17px !important; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 40px !important; font-weight: 700 !important; letter-spacing: -.02em; }
+h2 { font-size: 24px !important; font-weight: 700 !important; }
+h3 { font-size: 20px !important; font-weight: 600 !important; }
+.sidebar { height: 76px !important; }
+.sidebar nav > button.nav-item svg { width: 34px !important; height: 34px !important; }
+.command-bar { bottom: calc(100px + env(safe-area-inset-bottom)) !important; min-height: 60px !important; }
+.command-bar input, .command-bar textarea { font-size: 17px !important; }
+.command-bar button svg { width: 28px; height: 28px; }
+.floating-window, .window-panel { font-size: 17px; }
