@@ -798,3 +798,8 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
 .sidebar { height: 91px !important; }
 .sidebar nav > button.nav-item svg { width: 41px !important; height: 41px !important; }
 .command-bar { bottom: calc(115px + env(safe-area-inset-bottom)) !important; }
+
+/* Navbar encore +20 % (26/12/2026). */
+.sidebar { height: 109px !important; }
+.sidebar nav > button.nav-item svg { width: 49px !important; height: 49px !important; }
+.command-bar { bottom: calc(133px + env(safe-area-inset-bottom)) !important; }
