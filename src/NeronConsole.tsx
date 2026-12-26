@@ -1,5 +1,5 @@
 import { Activity, Bell, Bot, Cpu, Database, Home, MessageSquare, Mic, Printer, Server, Settings, Stethoscope, Sun, Target, Terminal, Users } from 'lucide-react';
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandBar } from './components/CommandBar';
 import { FloatingWindow } from './components/FloatingWindow';
 // Charge three.js/@pixiv/three-vrm/r3f a l'execution seulement : ces
@@ -7,6 +7,19 @@ import { FloatingWindow } from './components/FloatingWindow';
 const NeronFace = lazy(() =>
   import('./features/face/NeronFace').then((m) => ({ default: m.NeronFace })),
 );
+
+/* Le fichier avatar (public/neron-avatar.vrm) peut etre absent : sans ce
+   filet, l erreur de chargement du modele fait planter toute l interface
+   (ecran noir constate le 26/12/2026). Repli : orbe lumineux. */
+class FaceBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="brand-orb" style={{ width: 180, height: 180 }} />;
+    return this.props.children;
+  }
+}
+
 export type OrbState = 'idle' | 'thinking' | 'working' | 'alert';
 import { ConversationPanel } from './features/conversation';
 import { HomelabPanel } from './features/homelab';
@@ -250,7 +263,9 @@ export function NeronConsole() {
   );
 
   function openWindow(id: WindowId) {
-    setOpenWindows((current) => (current.includes(id) ? current : [...current, id]));
+    /* Mobile : une seule page ouverte a la fois (demande 26/12/2026). */
+    const mobile = window.matchMedia('(max-width: 640px), (pointer: coarse) and (max-width: 1100px)').matches;
+    setOpenWindows((current) => (mobile ? [id] : current.includes(id) ? current : [...current, id]));
     setWindows((current) => ({ ...current, [id]: { ...current[id], minimized: false } }));
     bringToFront(id);
     setOrbState('working');
@@ -436,7 +451,7 @@ export function NeronConsole() {
                 className={
                   dead ? 'nav-item nav-item-off' : active ? 'nav-item active' : 'nav-item'
                 }
-                onClick={() => (item.target ? openWindow(item.target) : setOpenWindows([]))}
+                onClick={() => (item.target ? (active ? closeWindow(item.target) : openWindow(item.target)) : setOpenWindows([]))}
               >
                 <Icon size={17} /> {item.label}
               </button>
@@ -484,9 +499,11 @@ export function NeronConsole() {
 
       <div className={'orb-zone orb-' + orbState}>
         <div className="orb-stage">
-          <Suspense fallback={null}>
-            <NeronFace state={orbState} bust present={isPresent} />
-          </Suspense>
+          <FaceBoundary>
+            <Suspense fallback={null}>
+              <NeronFace state={orbState} bust present={isPresent} />
+            </Suspense>
+          </FaceBoundary>
         </div>
       </div>
 

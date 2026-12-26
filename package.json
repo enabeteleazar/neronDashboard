@@ -12,21 +12,21 @@
     "start": "vite preview --host 0.0.0.0 --port 4400"
   },
   "dependencies": {
-    "@pixiv/three-vrm": "^3.5.5",
-    "@react-three/drei": "^10.7.8",
-    "@react-three/fiber": "^9.7.0",
-    "@vitejs/plugin-react": "latest",
-    "lucide-react": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "three": "^0.185.1",
-    "typescript": "latest",
-    "vite": "latest"
+    "@pixiv/three-vrm": "^3.6.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
   },
   "devDependencies": {
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@types/three": "^0.185.1",
-    "rollup-plugin-visualizer": "^7.0.1"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "rollup-plugin-visualizer": "^7.3.0"
   }
 }

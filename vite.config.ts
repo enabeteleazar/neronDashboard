@@ -33,9 +33,10 @@ if (!gatewayToken) {
 }
 
 export default defineConfig({
-  // Le Dashboard est servi sous /dashboard/ par Caddy : les assets doivent
-  // etre emis avec ce prefixe, sinon 404 sur tout le bundle.
-  base: '/dashboard/',
+  // NeronWeb est servi sous /neron/ par Caddy (/dashboard/ appartient a
+  // l application Dashboard) : les assets doivent etre emis avec ce
+  // prefixe, sinon 404 sur tout le bundle.
+  base: '/neron/',
   // visualizer genere dist/stats.html : utile en analyse ponctuelle (ANALYZE=1),
   // mais couteux (plusieurs secondes) si execute a chaque build de prod — il a
   // contribue a un depassement du timeout de demarrage systemd (start-pre).
@@ -47,11 +48,12 @@ export default defineConfig({
     'import.meta.env.VITE_NERON_TOKEN': JSON.stringify(gatewayToken),
   },
   server: {
-    port: 8080,
+    port: 8082,
+    strictPort: true,
     host: '0.0.0.0',
     // Necessaire depuis Vite 6 (protection anti DNS-rebinding) pour accepter
     // les requetes arrivant via le reverse proxy Tailscale Serve (Host
     // header = homebox.tail7f8e60.ts.net), en plus de localhost/IP locales.
-    allowedHosts: ['homebox.tail7f8e60.ts.net'],
+    allowedHosts: ['homebox.tail7f8e60.ts.net', 'homebox-3.tail7f8e60.ts.net'],
   }
 });

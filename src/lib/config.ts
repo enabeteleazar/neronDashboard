@@ -5,7 +5,8 @@
 // desynchroniser (panne silencieuse du 29/07).
 
 // Bases d'URL : le prefixe est retire par Caddy (handle_path).
-export const API_URL = '/api';
+// /api/ appartient au backend Dashboard ; le Core est expose en /api-core/.
+export const API_URL = '/api-core';
 export const STT_URL = '/stt';
 export const MEMORY_URL = '/memoire';
 

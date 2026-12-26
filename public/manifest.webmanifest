@@ -1,0 +1,15 @@
+{
+  "name": "Néron",
+  "short_name": "Néron",
+  "description": "Interface de conversation avec Néron, assistant IA local",
+  "lang": "fr",
+  "start_url": "/neron/",
+  "scope": "/neron/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#02040d",
+  "theme_color": "#02040d",
+  "icons": [
+    { "src": "/neron/neron-avatar.jpg", "sizes": "1107x1098", "type": "image/jpeg", "purpose": "any" }
+  ]
+}

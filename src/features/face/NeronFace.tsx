@@ -1,10 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import { Box3, Group, MathUtils, Object3D, PerspectiveCamera, Vector2, Vector3 } from "three";
-import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
-import type { VRM } from "@pixiv/three-vrm";
-import { makeHologram } from "./hologram";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Color, Group, MathUtils, TextureLoader, Vector2 } from "three";
 import "./NeronFace.css";
 
 export type FaceState = "idle" | "thinking" | "working" | "alert";
@@ -16,37 +12,20 @@ const COLOR: Record<FaceState, string> = {
   alert: "#ff6b6b",
 };
 
-const MODEL = import.meta.env.BASE_URL + "neron-avatar.vrm";
 
-const FIT = 1.02;   // marge autour de l'avatar : 1 = colle aux bords
-const FIT_BUST = 1.30;  // marge en mode buste : plus grand = plus de recul
-const DEG = Math.PI / 180;
-const ARM = -80 * DEG;   // ouverture des bras : 90 = T-pose, 0 = colles au corps
-
-/** Sort le modele de la T-pose. */
-function restPose(vrm: any) {
-  const set = (name: string, x = 0, y = 0, z = 0) => {
-    const o = vrm.humanoid?.getNormalizedBoneNode(name);
-    if (o) o.rotation.set(x, y, z);
-  };
-  set("leftShoulder", 0, 0, -3 * DEG);
-  set("rightShoulder", 0, 0, 3 * DEG);
-  set("leftUpperArm", 0, 0, -ARM);
-  set("rightUpperArm", 0, 0, ARM);
-  set("leftLowerArm", 0, -12 * DEG, -12 * DEG);
-  set("rightLowerArm", 0, 12 * DEG, 12 * DEG);
-  set("leftHand", 0, 0, -6 * DEG);
-  set("rightHand", 0, 0, 6 * DEG);
-}
 
 type Pointer = { x: number; y: number; t: number };
+
+/* Avatar holographique : image fournie par Eleazar le 26/12/2026
+   (public/neron-avatar.jpg), projetee sur un plan avec fondu circulaire,
+   scanlines et teinte selon l etat, entouree d anneaux et de particules. */
+const AVATAR_IMG = import.meta.env.BASE_URL + "neron-avatar.jpg";
 
 function Head({
   state,
   level,
   color,
   pointer,
-  bust,
 }: {
   state: FaceState;
   level: number;
@@ -54,163 +33,90 @@ function Head({
   pointer: React.MutableRefObject<Pointer>;
   bust: boolean;
 }) {
-  const rig = useRef<Group>(null);
-  const lookTarget = useMemo(() => new Object3D(), []);
-  const gaze = useRef(new Vector2());
-  const saccade = useRef(new Vector2());
-  const nextSaccade = useRef(0);
-  const gltf = useGLTF(MODEL, undefined, undefined, (loader: any) =>
-    loader.register((parser: any) => new VRMLoaderPlugin(parser))
-  ) as any;
-  const vrm = gltf?.userData?.vrm as VRM | undefined;
-
-  const { camera, size } = useThree();
+  const group = useRef<Group>(null);
+  const ring1 = useRef<any>(null);
+  const ring2 = useRef<any>(null);
+  const mat = useRef<any>(null);
   const t = useRef(0);
-  const blink = useRef(0);
-  const nextBlink = useRef(2);
-  const mouth = useRef(0);
+  const gaze = useRef(new Vector2());
 
-  /* VRM 0.x nomme ses blendshapes a/i/u/e/o : on resout le nom reellement present */
-  const names = useMemo(() => {
-    const em: any = vrm?.expressionManager;
-    const has = (n: string) => !!em?.getExpression?.(n);
-    return {
-      blink: ["blink", "Blink"].find(has) ?? "blink",
-      mouth: ["aa", "a", "A"].find(has) ?? "aa",
-    };
-  }, [vrm]);
+  const uniforms = useMemo(() => ({
+    uTex: { value: new TextureLoader().load(AVATAR_IMG) },
+    uTime: { value: 0 },
+    uTint: { value: new Color(color) },
+    uLevel: { value: 0 },
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!vrm) return;
-    VRMUtils.rotateVRM0(vrm);
-    vrm.scene.updateMatrixWorld(true);
-    const head = vrm.humanoid?.getNormalizedBoneNode("head");
-    if (head) {
-      const p = new Vector3();
-      head.getWorldPosition(p);
-      vrm.scene.position.sub(p);
+  const particles = useMemo(() => {
+    const n = 420;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = 1.25 + Math.random() * 0.6;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pos[i * 3 + 1] = r * Math.cos(ph) * 1.1;
+      pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th) - 0.3;
     }
-    restPose(vrm);
-    if (vrm.lookAt) vrm.lookAt.target = lookTarget;
-    vrm.scene.traverse((o: any) => {
-      if (o.isMesh) {
-        o.frustumCulled = false;
-        o.material = makeHologram(o.material, color);
-      }
-    });
-  }, [vrm, color]);
-
-  /* Cadre la camera : corps entier, ou buste quand l'avatar est dans la sidebar. */
-  useEffect(() => {
-    if (!vrm) return;
-    const cam = camera as PerspectiveCamera;
-    const half = Math.tan((cam.fov * DEG) / 2);
-    const c = new Vector3();
-    let sx = 0;
-    let sy = 0;
-
-    if (bust) {
-      /* on ne passe PAS par Box3 : sur un SkinnedMesh la boite est calculee
-         en pose de repos, donc inutilisable pour un cadrage serre. */
-      const bone = (n: string) => vrm.humanoid?.getNormalizedBoneNode(n as any);
-      const top = bone("head");
-      const low = bone("upperChest") ?? bone("chest") ?? bone("spine");
-      if (!top || !low) return;
-      vrm.scene.updateMatrixWorld(true);
-      const a = top.getWorldPosition(new Vector3());
-      const b = low.getWorldPosition(new Vector3());
-      sy = Math.abs(a.y - b.y) * 2.6;      // tete + epaules + haut du torse
-      sx = sy * 0.8;
-      c.set(a.x, a.y - sy * 0.16, a.z);    // visage legerement au-dessus du centre
-    } else {
-      const box = new Box3().setFromObject(vrm.scene);
-      if (box.isEmpty()) return;
-      box.getCenter(c);
-      const s = box.getSize(new Vector3());
-      sx = s.x;
-      sy = s.y;
-    }
-
-    const fit = bust ? FIT_BUST : FIT;
-    const dist = Math.max(
-      (sy * fit) / 2 / half,
-      (sx * fit) / 2 / half / cam.aspect,
-    );
-    cam.position.set(c.x, c.y, c.z + dist);
-    cam.lookAt(c);
-    cam.updateProjectionMatrix();
-  }, [vrm, camera, bust, size.width, size.height]);
+    return pos;
+  }, []);
 
   useFrame((_, dt) => {
-    if (!vrm) return;
     t.current += dt;
     const now = t.current;
-
-    if (now > nextBlink.current) {
-      const p = (now - nextBlink.current) / 0.16;
-      if (p >= 1) {
-        blink.current = 0;
-        nextBlink.current = now + 2 + Math.random() * 5;
-      } else {
-        blink.current = Math.sin(p * Math.PI);
-      }
+    const speed = state === "thinking" ? 2.2 : state === "working" ? 1.5 : 0.6;
+    if (ring1.current) { ring1.current.rotation.z += dt * 0.4 * speed; }
+    if (ring2.current) { ring2.current.rotation.z -= dt * 0.28 * speed; }
+    if (mat.current) {
+      mat.current.uniforms.uTime.value = now;
+      mat.current.uniforms.uLevel.value += (Math.min(1, level) - mat.current.uniforms.uLevel.value) * Math.min(1, dt * 10);
+      mat.current.uniforms.uTint.value.lerp(new Color(color), Math.min(1, dt * 4));
     }
-
-    const synth =
-      state === "working"
-        ? Math.max(0, 0.45 + 0.35 * Math.sin(now * 11) + 0.25 * Math.sin(now * 6.7))
-        : 0;
-    const target = Math.min(1, level > 0 ? level : synth);
-    mouth.current += (target - mouth.current) * Math.min(1, dt * 14);
-
-    const em: any = vrm.expressionManager;
-    em?.setValue(names.blink, blink.current);
-    em?.setValue(names.mouth, mouth.current * 0.8);
-
-    const sway = Math.sin(now * 0.6) * 0.035;
-    const lu = vrm.humanoid?.getNormalizedBoneNode("leftUpperArm");
-    const ru = vrm.humanoid?.getNormalizedBoneNode("rightUpperArm");
-    if (lu) lu.rotation.z = -ARM + sway;
-    if (ru) ru.rotation.z = ARM - sway;
-
-    const chest =
-      vrm.humanoid?.getNormalizedBoneNode("chest") ??
-      vrm.humanoid?.getNormalizedBoneNode("spine");
-    if (chest) chest.rotation.x = Math.sin(now * 0.8) * 0.02;
-
     const wall = performance.now() / 1000;
     const active = wall - pointer.current.t < 4;
     const gx = active ? pointer.current.x * 2 : Math.sin(now * 0.35) * 0.22;
     const gy = active ? pointer.current.y * 2 : Math.sin(now * 0.27) * 0.14;
-
-    if (wall > nextSaccade.current) {
-      nextSaccade.current = wall + 0.3 + Math.random() * 0.9;
-      saccade.current.set((Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.035);
-    }
-
     const k = Math.min(1, dt * 5);
-    gaze.current.x += (gx + saccade.current.x - gaze.current.x) * k;
-    gaze.current.y += (gy + saccade.current.y - gaze.current.y) * k;
-
-    lookTarget.position.set(gaze.current.x * 0.5, 0.05 + gaze.current.y * 0.35, 1.0);
-
-    const head = vrm.humanoid?.getNormalizedBoneNode("head");
-    if (head) {
-      head.rotation.y = MathUtils.clamp(gaze.current.x * 0.45, -0.5, 0.5);
-      head.rotation.x = MathUtils.clamp(-gaze.current.y * 0.3, -0.3, 0.3);
+    gaze.current.x += (gx - gaze.current.x) * k;
+    gaze.current.y += (gy - gaze.current.y) * k;
+    if (group.current) {
+      group.current.rotation.y = MathUtils.clamp(gaze.current.x * 0.28, -0.32, 0.32);
+      group.current.rotation.x = MathUtils.clamp(-gaze.current.y * 0.18, -0.2, 0.2);
+      group.current.position.y = Math.sin(now * 0.8) * 0.035;
+      const breathe = 1 + Math.sin(now * 1.4) * 0.012;
+      group.current.scale.setScalar(breathe);
     }
-
-    vrm.update(dt);
   });
 
-  return vrm ? (
-    <>
-      <group ref={rig}>
-        <primitive object={vrm.scene} />
-      </group>
-      <primitive object={lookTarget} />
-    </>
-  ) : null;
+  return (
+    <group ref={group}>
+      <mesh>
+        <planeGeometry args={[2.9, 2.9]} />
+        <shaderMaterial
+          ref={mat}
+          transparent
+          depthWrite={false}
+          uniforms={uniforms}
+          vertexShader={"varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }"}
+          fragmentShader={"uniform sampler2D uTex; uniform float uTime; uniform vec3 uTint; uniform float uLevel; varying vec2 vUv; void main() { vec4 tex = texture2D(uTex, vUv); float d = distance(vUv, vec2(0.5, 0.52)); float mask = smoothstep(0.5, 0.34, d); float scan = 0.94 + 0.06 * sin(vUv.y * 420.0 + uTime * 6.0); float flicker = 0.97 + 0.03 * sin(uTime * 23.0) * sin(uTime * 7.3); vec3 col = tex.rgb * scan * flicker; col += uTint * uLevel * 0.35 * tex.rgb; float a = mask * (0.92 + 0.08 * sin(uTime * 1.4)); gl_FragColor = vec4(col, a); }"}
+        />
+      </mesh>
+      <mesh ref={ring1} position={[0, 0.05, -0.15]}>
+        <torusGeometry args={[1.32, 0.014, 12, 160]} />
+        <meshBasicMaterial color={color} transparent opacity={0.8} />
+      </mesh>
+      <mesh ref={ring2} position={[0, 0.05, -0.25]} rotation={[0.22, 0.15, 0]}>
+        <torusGeometry args={[1.5, 0.009, 12, 160]} />
+        <meshBasicMaterial color={color} transparent opacity={0.45} />
+      </mesh>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[particles, 3]} />
+        </bufferGeometry>
+        <pointsMaterial color={color} size={0.018} transparent opacity={0.75} sizeAttenuation />
+      </points>
+    </group>
+  );
 }
 
 export function NeronFace({
@@ -334,7 +240,7 @@ export function NeronFace({
     >
       <div className="neron-face__halo" />
       <Canvas
-        camera={{ position: [0, -0.72, 3.0], fov: 30 }}
+        camera={{ position: [0, 0, 4.4], fov: 30 }}
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
         /* Coupe completement la boucle de rendu quand cet appareil n'a pas

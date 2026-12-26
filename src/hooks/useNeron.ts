@@ -55,6 +55,17 @@ export type UseNeronReturn = {
   voiceCancel: () => void;
 };
 
+
+/* Notification systeme quand Neron finit de repondre et que la page
+   n est pas visible (PWA / onglet en arriere-plan). */
+function notifyNeron(title: string, body: string) {
+  if (typeof document === 'undefined' || !document.hidden) return;
+  if (typeof Notification === 'undefined') return;
+  if (Notification.permission === 'granted') {
+    try { new Notification(title, { body, icon: '/neron/neron-avatar.jpg' }); } catch { /* ignore */ }
+  }
+}
+
 export function useNeron(): UseNeronReturn {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
@@ -214,6 +225,7 @@ export function useNeron(): UseNeronReturn {
           return prev;
         });
         setIsStreaming(false);
+        notifyNeron('Néron a répondu', 'Sa réponse t attend dans la conversation.');
         return;
       }
 
@@ -269,6 +281,7 @@ export function useNeron(): UseNeronReturn {
         { id: makeId(), role: 'user', content: trimmed, streaming: false, timestamp: new Date() },
       ]);
       setIsThinking(true);
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') { Notification.requestPermission().catch(() => {}); }
 
       ws.send(
         JSON.stringify({
