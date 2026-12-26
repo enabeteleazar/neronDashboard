@@ -523,3 +523,8 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   .command-bar button { min-width: 54px; min-height: 54px; border-radius: 16px; }
   .command-bar button svg { width: 27px; height: 27px; }
 }
+
+/* Mobile : barre de texte remontee au-dessus de la navbar agrandie. */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1100px) {
+  .command-bar { bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
