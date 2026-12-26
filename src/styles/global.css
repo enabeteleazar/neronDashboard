@@ -835,3 +835,11 @@ h2 { font-size: 31px !important; }
 h3 { font-size: 26px !important; }
 small { font-size: 19.8px !important; }
 .command-bar input, .command-bar textarea { font-size: 22.4px !important; }
+
+/* Polices encore +35 % (26/12/2026). */
+body { font-size: 30.2px !important; }
+h1 { font-size: 72px !important; }
+h2 { font-size: 42px !important; }
+h3 { font-size: 35px !important; }
+small { font-size: 26.7px !important; }
+.command-bar input, .command-bar textarea { font-size: 30.2px !important; }
