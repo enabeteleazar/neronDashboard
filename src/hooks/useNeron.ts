@@ -322,6 +322,49 @@ export function useNeron(): UseNeronReturn {
       };
       recorder.start();
       setVoiceState('listening');
+
+      /* Arret automatique apres 2 s de silence (demande 26/12/2026).
+         On attend d abord que la voix soit detectee, puis 2 s sous le
+         seuil declenchent l envoi. L appui manuel reste possible. */
+      try {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AC();
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.fftSize);
+        let heardVoice = false;
+        let silenceSince: number | null = null;
+        const startedAt = Date.now();
+        const tick = () => {
+          if (!mediaRecorderRef.current || mediaRecorderRef.current.state === 'inactive') {
+            void ctx.close().catch(() => {});
+            return;
+          }
+          analyser.getByteTimeDomainData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+          const rms = Math.sqrt(sum / data.length);
+          if (rms > 0.02) { heardVoice = true; silenceSince = null; }
+          else if (heardVoice) {
+            if (silenceSince === null) silenceSince = Date.now();
+            else if (Date.now() - silenceSince >= 2000) {
+              void ctx.close().catch(() => {});
+              voiceStopRef.current();
+              return;
+            }
+          }
+          /* Filet de securite : 60 s max d enregistrement. */
+          if (Date.now() - startedAt > 60000) {
+            void ctx.close().catch(() => {});
+            voiceStopRef.current();
+            return;
+          }
+          window.setTimeout(tick, 100);
+        };
+        tick();
+      } catch { /* pas d analyse : arret manuel uniquement */ }
     } catch {
       setVoiceError('Accès au micro refusé.');
       setVoiceState('error');
@@ -329,6 +372,7 @@ export function useNeron(): UseNeronReturn {
     }
   }, [connect]);
 
+  const voiceStopRef = useRef<() => void>(() => {});
   const voiceStop = useCallback(() => {
     const recorder = mediaRecorderRef.current;
     if (!recorder || recorder.state === 'inactive') return;
@@ -377,6 +421,8 @@ export function useNeron(): UseNeronReturn {
 
     recorder.stop();
   }, []);
+
+  voiceStopRef.current = voiceStop;
 
   const voiceCancel = useCallback(() => {
     const recorder = mediaRecorderRef.current;
