@@ -648,3 +648,9 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
     display: block; margin: 0 auto; width: 32px; height: 32px;
   }
 }
+
+/* Mobile : la pilule épouse exactement la navbar, rien d autre dedans. */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1100px) {
+  .sidebar { padding: 0 !important; display: block !important; }
+  .sidebar nav { margin: 0 !important; height: 76px; }
+}
