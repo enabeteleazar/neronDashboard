@@ -793,3 +793,8 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
 .command-bar input, .command-bar textarea { font-size: 17px !important; }
 .command-bar button svg { width: 28px; height: 28px; }
 .floating-window, .window-panel { font-size: 17px; }
+
+/* Navbar +20 % (26/12/2026). */
+.sidebar { height: 91px !important; }
+.sidebar nav > button.nav-item svg { width: 41px !important; height: 41px !important; }
+.command-bar { bottom: calc(115px + env(safe-area-inset-bottom)) !important; }
