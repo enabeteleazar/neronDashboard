@@ -803,3 +803,17 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
 .sidebar { height: 109px !important; }
 .sidebar nav > button.nav-item svg { width: 49px !important; height: 49px !important; }
 .command-bar { bottom: calc(133px + env(safe-area-inset-bottom)) !important; }
+
+/* Effet Liquid Glass iOS 27 (26/12/2026). */
+.sidebar, .command-bar, .settings-menu {
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, rgba(127,92,255,.10)) !important;
+  backdrop-filter: blur(32px) saturate(200%) brightness(1.15) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.15) !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10),
+    inset 1px 0 0 rgba(255,255,255,.18), 0 18px 50px rgba(0,0,0,.45) !important;
+}
+.sidebar nav > button.nav-item.active {
+  background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.10)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 20px rgba(0,0,0,.30) !important;
+}
