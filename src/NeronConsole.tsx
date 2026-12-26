@@ -140,6 +140,7 @@ const nav: NavItem[] = [
   { id: 'conversation', label: 'Conversation', icon: MessageSquare, target: 'conversation' },
   { id: 'memory', label: 'Mémoire', icon: Database, target: 'memory' },
   { id: 'system', label: 'Système', icon: Cpu, target: 'dashboard' },
+  { id: 'doctor', label: 'Doctor', icon: Stethoscope, target: 'doctor' },
   { id: 'settings', label: 'Paramètres', icon: Settings, target: null },
 ];
 
@@ -148,7 +149,6 @@ const settingsNav: NavItem[] = [
   { id: 'agents', label: 'Agents', icon: Users, target: 'agents' },
   { id: 'homelab', label: 'Homelab', icon: Server, target: 'homelab' },
   { id: 'print', label: 'Impression', icon: Printer, target: 'print' },
-  { id: 'doctor', label: 'Doctor', icon: Stethoscope, target: 'doctor' },
 ];
 
 type SystemProps = {
