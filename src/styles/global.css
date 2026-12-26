@@ -821,3 +821,7 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
 /* Navbar -20 % (26/12/2026). */
 .sidebar { height: 87px !important; }
 .sidebar nav > button.nav-item svg { width: 39px !important; height: 39px !important; }
+
+/* Navbar +20 % (26/12/2026). */
+.sidebar { height: 104px !important; }
+.sidebar nav > button.nav-item svg { width: 47px !important; height: 47px !important; }
