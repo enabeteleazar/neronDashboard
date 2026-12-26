@@ -133,17 +133,22 @@ const titles: Record<WindowId, string> = {
 
 type NavItem = { id: string; label: string; icon: typeof Home; target: WindowId | null };
 
+/* 5 boutons principaux en bas (mobile) ; le reste vit dans le menu
+   Paramètres qui se déplie depuis le bouton (demande 26/12/2026). */
 const nav: NavItem[] = [
   { id: 'home', label: 'Accueil', icon: Home, target: null },
   { id: 'conversation', label: 'Conversation', icon: MessageSquare, target: 'conversation' },
-  { id: 'goals', label: 'Goals', icon: Target, target: 'goals' },
-  { id: 'agents', label: 'Agents', icon: Users, target: 'agents' },
   { id: 'memory', label: 'Mémoire', icon: Database, target: 'memory' },
   { id: 'system', label: 'Système', icon: Cpu, target: 'dashboard' },
+  { id: 'settings', label: 'Paramètres', icon: Settings, target: null },
+];
+
+const settingsNav: NavItem[] = [
+  { id: 'goals', label: 'Goals', icon: Target, target: 'goals' },
+  { id: 'agents', label: 'Agents', icon: Users, target: 'agents' },
   { id: 'homelab', label: 'Homelab', icon: Server, target: 'homelab' },
   { id: 'print', label: 'Impression', icon: Printer, target: 'print' },
   { id: 'doctor', label: 'Doctor', icon: Stethoscope, target: 'doctor' },
-  { id: 'settings', label: 'Paramètres', icon: Settings, target: null },
 ];
 
 type SystemProps = {
@@ -226,6 +231,7 @@ function buildInitialWindows(): Record<WindowId, WindowRuntimeState> {
 
 export function NeronConsole() {
   const [openWindows, setOpenWindows] = useState<WindowId[]>([]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [windows, setWindows] = useState<Record<WindowId, WindowRuntimeState>>(buildInitialWindows);
   const [topZ, setTopZ] = useState(20);
   const [orbState, setOrbState] = useState<OrbState>('idle');
@@ -440,23 +446,47 @@ export function NeronConsole() {
         <nav>
           {nav.map((item) => {
             const Icon = item.icon;
-            const active = item.target !== null && openWindows.includes(item.target);
-            /* pas de fenetre associee et pas d'action : entree grisee */
-            const dead = item.target === null && item.id !== 'home';
+            const isSettings = item.id === 'settings';
+            const active = isSettings
+              ? settingsOpen || settingsNav.some((s) => s.target !== null && openWindows.includes(s.target))
+              : item.target !== null && openWindows.includes(item.target);
             return (
               <button
                 key={item.id}
-                disabled={dead}
-                title={dead ? 'Bientot disponible' : undefined}
-                className={
-                  dead ? 'nav-item nav-item-off' : active ? 'nav-item active' : 'nav-item'
-                }
-                onClick={() => (item.target ? (active ? closeWindow(item.target) : openWindow(item.target)) : setOpenWindows([]))}
+                aria-expanded={isSettings ? settingsOpen : undefined}
+                className={active ? 'nav-item active' : 'nav-item'}
+                onClick={() => {
+                  if (isSettings) { setSettingsOpen((v) => !v); return; }
+                  setSettingsOpen(false);
+                  if (item.target) { if (active) closeWindow(item.target); else openWindow(item.target); }
+                  else setOpenWindows([]);
+                }}
               >
                 <Icon size={17} /> {item.label}
               </button>
             );
           })}
+          {settingsOpen && (
+            <div className="settings-menu" role="menu">
+              {settingsNav.map((item) => {
+                const Icon = item.icon;
+                const active = item.target !== null && openWindows.includes(item.target);
+                return (
+                  <button
+                    key={item.id}
+                    role="menuitem"
+                    className={active ? 'settings-item active' : 'settings-item'}
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      if (item.target) { if (active) closeWindow(item.target); else openWindow(item.target); }
+                    }}
+                  >
+                    <Icon size={20} /> {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         {/* espace vide reserve : l'avatar vient s'y poser en buste */}
