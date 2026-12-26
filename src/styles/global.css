@@ -843,3 +843,6 @@ h2 { font-size: 42px !important; }
 h3 { font-size: 35px !important; }
 small { font-size: 26.7px !important; }
 .command-bar input, .command-bar textarea { font-size: 30.2px !important; }
+
+/* Échelle globale réelle (26/12/2026) : zoom du contenu. */
+#root { zoom: 1.35; }
