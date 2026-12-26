@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { DoctorData } from '../../lib/neronApi';
 
 const LABELS: Record<string, string> = {
@@ -11,6 +12,68 @@ const LABELS: Record<string, string> = {
 
 function label(name: string): string {
   return LABELS[name] ?? name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+}
+
+
+type SystemInfo = {
+  cpu: { percent: number; count: number; status: string };
+  memory: { percent: number; used_mb: number; total_mb: number; status: string };
+  disk: { percent: number; used_gb: number; total_gb: number; free_gb: number; status: string };
+  global_status: string;
+};
+type ServiceInfo = { service: string; state: string; active: boolean; pid: number | null; status: string };
+
+function Gauge({ label, percent, detail }: { label: string; percent: number; detail: string }) {
+  const level = percent >= 90 ? 'ko' : percent >= 75 ? 'warn' : 'ok';
+  return (
+    <div className="doctor-gauge">
+      <div className="doctor-gauge-head"><span>{label}</span><b>{Math.round(percent)} %</b></div>
+      <div className="doctor-bar"><i className={level} style={{ width: Math.min(100, percent) + '%' }} /></div>
+      <small>{detail}</small>
+    </div>
+  );
+}
+
+function DoctorExtra() {
+  const [system, setSystem] = useState<SystemInfo | null>(null);
+  const [services, setServices] = useState<ServiceInfo[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      fetch('/api-doctor/monitor/system').then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive && d) setSystem(d); }).catch(() => {});
+      fetch('/api-doctor/monitor/services').then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive && d) setServices(Object.values(d)); }).catch(() => {});
+    };
+    load();
+    const id = window.setInterval(load, 10000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, []);
+  if (!system && services.length === 0) return null;
+  return (
+    <>
+      {system && (
+        <div className="doctor-gauges">
+          <Gauge label="Processeur" percent={system.cpu.percent} detail={system.cpu.count + ' cœurs'} />
+          <Gauge label="Mémoire" percent={system.memory.percent} detail={(system.memory.used_mb / 1024).toFixed(1) + ' / ' + (system.memory.total_mb / 1024).toFixed(1) + ' Go'} />
+          <Gauge label="Disque" percent={system.disk.percent} detail={system.disk.used_gb + ' / ' + system.disk.total_gb + ' Go · ' + system.disk.free_gb + ' Go libres'} />
+        </div>
+      )}
+      {services.length > 0 && (
+        <>
+          <h3 className="doctor-title">Services</h3>
+          <ul className="doctor-list">
+            {services.map((s) => (
+              <li key={s.service} className={s.active ? 'doctor-row ok' : 'doctor-row ko'}>
+                <span className="doctor-dot" />
+                <span className="doctor-name">{s.service.replace('neron@', '')}</span>
+                <span className="doctor-meta">{s.active ? 'actif' + (s.pid ? ' · pid ' + s.pid : '') : s.state}</span>
+                <b>{s.active ? 'OK' : 'KO'}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  );
 }
 
 export function DoctorPanel({ doctor }: { doctor: DoctorData | null }) {
@@ -58,6 +121,7 @@ export function DoctorPanel({ doctor }: { doctor: DoctorData | null }) {
           </li>
         ))}
       </ul>
+      <DoctorExtra />
     </div>
   );
 }
