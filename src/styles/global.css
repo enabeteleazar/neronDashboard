@@ -770,3 +770,10 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
 .sidebar { height: 144px !important; width: min(720px, calc(100vw - 16px)) !important; }
 .sidebar nav > button.nav-item svg { width: 56px !important; height: 56px !important; }
 .command-bar { bottom: calc(170px + env(safe-area-inset-bottom)) !important; }
+
+/* Tailles iOS natives (HIG) comme Musique (26/12/2026). */
+body { font-size: 17px; line-height: 1.4; }
+.sidebar { height: 64px !important; width: min(560px, calc(100vw - 24px)) !important; }
+.sidebar nav > button.nav-item svg { width: 28px !important; height: 28px !important; }
+.command-bar { bottom: calc(88px + env(safe-area-inset-bottom)) !important; min-height: 56px !important; }
+.command-bar input, .command-bar textarea { font-size: 17px !important; }
