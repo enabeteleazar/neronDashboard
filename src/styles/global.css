@@ -849,3 +849,9 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
   animation: none !important;
   background: transparent !important; box-shadow: none !important;
 }
+
+/* Navbar : seule la pastille glissante (26/12/2026). */
+.sidebar nav > button.nav-item.active, .sidebar nav > button.nav-item.active:hover,
+.sidebar nav > button.nav-item:active {
+  background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+}
