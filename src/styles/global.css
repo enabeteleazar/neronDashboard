@@ -765,3 +765,8 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   background: rgba(0,0,0,.55) !important; color: #fff !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12) !important;
 }
+
+/* Navbar doublée (26/12/2026). */
+.sidebar { height: 144px !important; width: min(720px, calc(100vw - 16px)) !important; }
+.sidebar nav > button.nav-item svg { width: 56px !important; height: 56px !important; }
+.command-bar { bottom: calc(170px + env(safe-area-inset-bottom)) !important; }
