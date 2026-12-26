@@ -631,3 +631,8 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   .nav-label { display: none; }
   .command-bar { bottom: calc(118px + env(safe-area-inset-bottom)); }
 }
+
+/* Mobile : pas de bouton Accueil, 4 icônes suffisent. */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1100px) {
+  .sidebar nav > button.nav-home { display: none; }
+}

@@ -454,7 +454,7 @@ export function NeronConsole() {
               <button
                 key={item.id}
                 aria-expanded={isSettings ? settingsOpen : undefined} aria-label={item.label} title={item.label}
-                className={active ? 'nav-item active' : 'nav-item'}
+                className={(active ? 'nav-item active' : 'nav-item') + (item.id === 'home' ? ' nav-home' : '')}
                 onClick={() => {
                   if (isSettings) { setSettingsOpen((v) => !v); return; }
                   setSettingsOpen(false);
