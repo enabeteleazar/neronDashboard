@@ -818,35 +818,6 @@ h3 { font-size: 20px !important; font-weight: 600 !important; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 6px 20px rgba(0,0,0,.30) !important;
 }
 
-/* Polices +10 % (26/12/2026). */
-body { font-size: 18.7px !important; }
-h1 { font-size: 44px !important; }
-h2 { font-size: 26px !important; }
-h3 { font-size: 22px !important; }
-p, li, td, th, button, input, textarea, select, summary { font-size: 1.1em; }
-small { font-size: 16.5px !important; }
-strong { font-size: 1.1em; }
-.command-bar input, .command-bar textarea { font-size: 18.7px !important; }
-
-/* Polices encore +20 % (26/12/2026). */
-body { font-size: 22.4px !important; }
-h1 { font-size: 53px !important; }
-h2 { font-size: 31px !important; }
-h3 { font-size: 26px !important; }
-small { font-size: 19.8px !important; }
-.command-bar input, .command-bar textarea { font-size: 22.4px !important; }
-
-/* Polices encore +35 % (26/12/2026). */
-body { font-size: 30.2px !important; }
-h1 { font-size: 72px !important; }
-h2 { font-size: 42px !important; }
-h3 { font-size: 35px !important; }
-small { font-size: 26.7px !important; }
-.command-bar input, .command-bar textarea { font-size: 30.2px !important; }
-
-/* Échelle globale réelle (26/12/2026) : zoom du contenu. */
-#root { zoom: 1.35; }
-
 /* Navbar -20 % (26/12/2026). */
 .sidebar { height: 87px !important; }
 .sidebar nav > button.nav-item svg { width: 39px !important; height: 39px !important; }
