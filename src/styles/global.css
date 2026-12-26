@@ -515,3 +515,11 @@ nav button:hover { background: rgba(255,255,255,.07); color: white; }
   .window-header button { min-width: 44px; min-height: 44px; }
   .window-header button svg { width: 22px; height: 22px; }
 }
+
+/* Mobile : barre de texte plus grande aussi (26/12/2026). */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1100px) {
+  .command-bar { min-height: 76px; padding: 10px 12px; gap: 10px; border-radius: 20px; }
+  .command-bar input { font-size: 17px; min-height: 56px; padding: 0 6px; }
+  .command-bar button { min-width: 54px; min-height: 54px; border-radius: 16px; }
+  .command-bar button svg { width: 27px; height: 27px; }
+}
