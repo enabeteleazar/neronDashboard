@@ -846,3 +846,7 @@ small { font-size: 26.7px !important; }
 
 /* Échelle globale réelle (26/12/2026) : zoom du contenu. */
 #root { zoom: 1.35; }
+
+/* Navbar -20 % (26/12/2026). */
+.sidebar { height: 87px !important; }
+.sidebar nav > button.nav-item svg { width: 39px !important; height: 39px !important; }
