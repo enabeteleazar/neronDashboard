@@ -21,6 +21,13 @@ type SystemInfo = {
   disk: { percent: number; used_gb: number; total_gb: number; free_gb: number; status: string };
   global_status: string;
 };
+type DiskInfo = {
+  name: string; available: boolean; model?: string; capacity_gb?: number;
+  smart_passed?: boolean; worn?: boolean; status?: string;
+  reallocated_sectors?: number; pending_sectors?: number;
+  offline_uncorrectable?: number; power_on_hours?: number; temperature_c?: number;
+  crc_errors?: number; error?: string;
+};
 type ServiceInfo = { service: string; state: string; active: boolean; pid: number | null; status: string };
 
 function Gauge({ label, percent, detail }: { label: string; percent: number; detail: string }) {
@@ -37,10 +44,12 @@ function Gauge({ label, percent, detail }: { label: string; percent: number; det
 function DoctorExtra() {
   const [system, setSystem] = useState<SystemInfo | null>(null);
   const [services, setServices] = useState<ServiceInfo[]>([]);
+  const [disks, setDisks] = useState<DiskInfo[]>([]);
   useEffect(() => {
     let alive = true;
     const load = () => {
       fetch('/api-doctor/monitor/system').then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive && d) setSystem(d); }).catch(() => {});
+      fetch('/api-doctor/monitor/disks').then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive && d) setDisks(d.disks ?? []); }).catch(() => {});
       fetch('/api-doctor/monitor/services').then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive && d) setServices(Object.values(d)); }).catch(() => {});
     };
     load();
@@ -56,6 +65,33 @@ function DoctorExtra() {
           <Gauge label="Mémoire" percent={system.memory.percent} detail={(system.memory.used_mb / 1024).toFixed(1) + ' / ' + (system.memory.total_mb / 1024).toFixed(1) + ' Go'} />
           <Gauge label="Disque" percent={system.disk.percent} detail={system.disk.used_gb + ' / ' + system.disk.total_gb + ' Go · ' + system.disk.free_gb + ' Go libres'} />
         </div>
+      )}
+      {disks.length > 0 && (
+        <>
+          <h3 className="doctor-title">Disques</h3>
+          <ul className="doctor-list">
+            {disks.map((d) => (
+              <li key={d.name} className={d.status === 'ok' ? 'doctor-row ok' : 'doctor-row ko'}>
+                <span className="doctor-dot" />
+                <span className="doctor-name">{d.model ?? d.name}{d.capacity_gb ? ' · ' + d.capacity_gb + ' Go' : ''}</span>
+                <span className="doctor-meta">
+                  {!d.available ? (d.error ?? 'SMART indisponible')
+                    : d.smart_passed === false ? 'SMART en échec'
+                    : d.worn ? 'signes d usure'
+                    : 'SMART OK'}
+                  {d.temperature_c ? ' · ' + d.temperature_c + ' °C' : ''}
+                  {d.power_on_hours ? ' · ' + Math.round(d.power_on_hours / 24 / 365 * 10) / 10 + ' ans d usage' : ''}
+                </span>
+                <b>{d.status === 'ok' ? 'OK' : d.status === 'warning' ? 'USÉ' : 'KO'}</b>
+                {d.available && ((d.reallocated_sectors ?? 0) > 0 || (d.pending_sectors ?? 0) > 0 || (d.offline_uncorrectable ?? 0) > 0) && (
+                  <small className="doctor-error">
+                    Secteurs réalloués : {d.reallocated_sectors ?? 0} · en attente : {d.pending_sectors ?? 0} · incorrigibles : {d.offline_uncorrectable ?? 0}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {services.length > 0 && (
         <>
