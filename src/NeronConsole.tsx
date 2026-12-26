@@ -453,7 +453,7 @@ export function NeronConsole() {
             return (
               <button
                 key={item.id}
-                aria-expanded={isSettings ? settingsOpen : undefined}
+                aria-expanded={isSettings ? settingsOpen : undefined} aria-label={item.label} title={item.label}
                 className={active ? 'nav-item active' : 'nav-item'}
                 onClick={() => {
                   if (isSettings) { setSettingsOpen((v) => !v); return; }
@@ -462,7 +462,7 @@ export function NeronConsole() {
                   else setOpenWindows([]);
                 }}
               >
-                <Icon size={17} /> {item.label}
+                <Icon size={17} /> <span className="nav-label">{item.label}</span>
               </button>
             );
           })}
